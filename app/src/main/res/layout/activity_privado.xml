@@ -40,6 +40,14 @@
             android:layout_marginTop="12dp"
             android:text="Importar videos de la galería" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEliminarTodos"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🗑 Eliminar todos los videos privados"
+            android:textColor="#E5484D" />
+
         <TextView
             android:id="@+id/tvVacio"
             android:layout_width="match_parent"

@@ -61,6 +61,14 @@
             android:layout_height="wrap_content"
             android:text="Abrir carpeta privada" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEliminarTodo"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🗑 Eliminar todos los videos descargados"
+            android:textColor="#E5484D" />
+
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDescargar"

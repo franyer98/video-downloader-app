@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         val swPrivado = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.swPrivado)
         swPrivado.isChecked = Privado.activado(this)
         swPrivado.setOnCheckedChangeListener { _, si -> Privado.activar(this, si) }
+        findViewById<MaterialButton>(R.id.btnEliminarTodo).setOnClickListener { eliminarTodo() }
         findViewById<MaterialButton>(R.id.btnPrivado).setOnClickListener {
             startActivity(Intent(this, PrivadoActivity::class.java))
         }
@@ -81,6 +82,38 @@ class MainActivity : AppCompatActivity() {
         manejarCompartir(intent)
         buscarActualizaciones()
         ActualizacionWorker.programar(applicationContext)
+    }
+
+    /** Borra todo lo que la app guardó en la galería, con confirmación. No toca la carpeta privada. */
+    private fun eliminarTodo() {
+        if (Gestor.descargas.value.any { it.pendiente }) {
+            Toast.makeText(this, "Espera a que terminen las descargas en curso", Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch {
+            val r = withContext(Dispatchers.IO) { Galeria.resumen(applicationContext) }
+            if (r.total == 0) {
+                Toast.makeText(this@MainActivity, "No hay videos descargados en la galería", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val partes = listOfNotNull(
+                r.videos.takeIf { it > 0 }?.let { "$it video${if (it == 1) "" else "s"}" },
+                r.audios.takeIf { it > 0 }?.let { "$it audio${if (it == 1) "" else "s"}" },
+            ).joinToString(" y ")
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle("¿Eliminar todo?")
+                .setMessage("Se borrarán $partes (${Gestor.formatoBytes(r.bytes)}) que la app guardó en la galería.\n\nNo se puede deshacer. La carpeta privada no se toca.")
+                .setPositiveButton("Eliminar todo") { _, _ ->
+                    lifecycleScope.launch {
+                        val n = withContext(Dispatchers.IO) { Galeria.eliminarTodo(applicationContext) }
+                        Gestor.limpiarTerminadas()
+                        Toast.makeText(this@MainActivity,
+                            "Eliminados $n de ${r.total} · ${Gestor.formatoBytes(r.bytes)} liberados", Toast.LENGTH_LONG).show()
+                    }
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
     }
 
     private fun ofrecerInstalar(nueva: Actualizador.Nueva) {

@@ -95,6 +95,13 @@ object Privado {
             .getOrDefault(false)
     }
 
+    /** Borra todos los videos de la carpeta privada. Devuelve cuántos borró. */
+    fun eliminarTodos(ctx: Context): Int {
+        val lista = videos(ctx)
+        lista.forEach { eliminar(ctx, it) }
+        return lista.count { !it.exists() }
+    }
+
     fun eliminar(ctx: Context, video: File) {
         video.delete()
         File(carpetaMiniaturas(ctx), video.name + ".jpg").delete()

@@ -49,6 +49,7 @@ class PrivadoActivity : AppCompatActivity() {
         tvResumen = findViewById(R.id.tvResumen)
         tvVacio = findViewById(R.id.tvVacio)
         lista.visibility = View.INVISIBLE
+        findViewById<View>(R.id.btnEliminarTodos).setOnClickListener { eliminarTodos() }
         findViewById<View>(R.id.btnImportar).setOnClickListener {
             eligiendo = true
             selector.launch(arrayOf("video/*"))
@@ -171,6 +172,27 @@ class PrivadoActivity : AppCompatActivity() {
                 .setPositiveButton("Entendido", null)
                 .show()
         }
+    }
+
+    private fun eliminarTodos() {
+        val videos = Privado.videos(this)
+        if (videos.isEmpty()) {
+            Toast.makeText(this, "La carpeta privada está vacía", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val total = Gestor.formatoBytes(videos.sumOf { it.length() })
+        MaterialAlertDialogBuilder(this)
+            .setTitle("¿Eliminar todos los videos privados?")
+            .setMessage("Se borrarán ${videos.size} video${if (videos.size == 1) "" else "s"} ($total) para siempre. No se puede deshacer.")
+            .setPositiveButton("Eliminar todos") { _, _ ->
+                lifecycleScope.launch {
+                    val n = withContext(Dispatchers.IO) { Privado.eliminarTodos(this@PrivadoActivity) }
+                    mostrar()
+                    Toast.makeText(this@PrivadoActivity, "Eliminados $n · $total liberados", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun reproducir(video: File) {
